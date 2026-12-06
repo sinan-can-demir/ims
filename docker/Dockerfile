@@ -35,9 +35,12 @@ WORKDIR /app
 # fix; this list only holds what a re-pin can't cover. When re-pinning,
 # check `apt list --upgradable` in the new image and drop entries it fixed.
 #   - libzstd1: CVE-2026-124851 (fixed in 1.5.7+dfsg-1+deb13u1)
+#   - libssl3t64, openssl, openssl-provider-legacy: CVE-2026-107494,
+#     CVE-2026-124709 (fixed in 3.5.10-1~deb13u1)
 RUN apt-get update && apt-get install -y --no-install-recommends curl \
     && apt-get install -y --no-install-recommends --only-upgrade \
         libzstd1 \
+        libssl3t64 openssl openssl-provider-legacy \
     && rm -rf /var/lib/apt/lists/*
 
 # This stage is FROM the base image directly (not the builder), so it still
