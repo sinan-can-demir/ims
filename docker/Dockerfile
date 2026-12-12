@@ -37,10 +37,12 @@ WORKDIR /app
 #   - libzstd1: CVE-2026-124851 (fixed in 1.5.7+dfsg-1+deb13u1)
 #   - libssl3t64, openssl, openssl-provider-legacy: CVE-2026-107494,
 #     CVE-2026-124709 (fixed in 3.5.10-1~deb13u1)
+#   - libc6, libc-bin: CVE-2026-136270 (fixed in 2.41-12+deb13u6)
 RUN apt-get update && apt-get install -y --no-install-recommends curl \
     && apt-get install -y --no-install-recommends --only-upgrade \
         libzstd1 \
         libssl3t64 openssl openssl-provider-legacy \
+        libc6 libc-bin \
     && rm -rf /var/lib/apt/lists/*
 
 # This stage is FROM the base image directly (not the builder), so it still
