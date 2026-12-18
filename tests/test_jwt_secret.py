@@ -123,3 +123,17 @@ def test_prod_compose_refuses_to_start_without_a_jwt_secret(service):
     compose = yaml.load(text, Loader=_ComposeLoader)  # noqa: S506 -- a SafeLoader subclass
     value = compose["services"][service]["environment"]["JWT_SECRET"]
     assert value.startswith("${JWT_SECRET:?"), value
+
+
+@pytest.mark.parametrize("service", ["api", "dashboard"])
+def test_desktop_compose_passes_through_a_jwt_secret(service):
+    # SEC-3/#369: the desktop app (tauri/src-tauri/src/docker.rs's
+    # compose_up) sets a real, per-install JWT_SECRET in its own process
+    # env before running `up`; this placeholder is what lets that value
+    # reach the container. No `:?` guard here (unlike prod, above) -- a
+    # plain `docker compose up` on this file with no Tauri involved must
+    # still work and fall back to the dev secret, same as before.
+    text = (_REPO_ROOT / "deploy" / "docker-compose.yml").read_text()
+    compose = yaml.load(text, Loader=_ComposeLoader)  # noqa: S506 -- a SafeLoader subclass
+    entries = compose["services"][service]["environment"]
+    assert any(entry.startswith("JWT_SECRET=${JWT_SECRET") for entry in entries), entries

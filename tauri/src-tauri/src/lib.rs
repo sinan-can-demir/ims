@@ -1,5 +1,7 @@
 #[cfg(desktop)]
 mod docker;
+#[cfg(desktop)]
+mod secret;
 
 #[cfg(desktop)]
 use std::path::Path;
@@ -233,6 +235,17 @@ fn launch_stack(handle: AppHandle) {
         return;
     }
 
+    // Also resolved before compose_build, same fail-fast reasoning as the
+    // port check above (SEC-3, #369): without this, every install would
+    // sign tokens with the public dev secret baked into the repo.
+    let jwt_secret = match secret::load_or_create_jwt_secret(&handle) {
+        Ok(secret) => secret,
+        Err(err) => {
+            emit_phase(&handle, LaunchPhase::Failed(err));
+            return;
+        }
+    };
+
     emit_phase(&handle, LaunchPhase::BuildingImages);
     match docker::compose_build(&root) {
         Ok(status) if status.success() => {}
@@ -253,7 +266,7 @@ fn launch_stack(handle: AppHandle) {
     }
 
     emit_phase(&handle, LaunchPhase::StartingServices);
-    match docker::compose_up(&root, START_TIMEOUT) {
+    match docker::compose_up(&root, START_TIMEOUT, &jwt_secret) {
         Ok(docker::StartOutcome::Started) => {}
         Ok(docker::StartOutcome::Failed(status)) => {
             let fallback = format!("docker compose up exited with {status}");

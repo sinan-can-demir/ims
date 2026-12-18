@@ -56,11 +56,16 @@ services:
     volumes:
       - .:/app:z
     # This quickstart file deliberately does not load .env (no `env_file:`),
-    # so JWT_SECRET etc. fall back to the documented dev-only default — see
-    # SECURITY.md. docker-compose.prod.yml does load .env, for real deploys.
+    # so a plain `docker compose up` here still falls back to the documented
+    # dev-only JWT_SECRET default — see SECURITY.md. docker-compose.prod.yml
+    # does load .env, for real deploys. The desktop app is the exception: it
+    # sets JWT_SECRET in its own process environment before running `up`
+    # (tauri/src-tauri/src/docker.rs's compose_up), which Compose substitutes
+    # into the placeholder below (SEC-3, #369).
     environment:
       - PYTHONPATH=/app
       - DATABASE_URL=postgresql://postgres:postgres@db:5432/ims
+      - JWT_SECRET=${JWT_SECRET:-}
       # The desktop app launches this file, and its first-run wizard creates
       # the first admin through POST /api/auth/register. Off everywhere else
       # (app default); docker-compose.prod.yml pins it off again because it
@@ -84,6 +89,10 @@ services:
     environment:
       - PYTHONPATH=/app
       - DATABASE_URL=postgresql://postgres:postgres@db:5432/ims
+      # Shares the api service's secret (app/services/square_service.py's
+      # OAuth `state` reads the same get_jwt_secret() helper) — see the
+      # comment on api's JWT_SECRET above.
+      - JWT_SECRET=${JWT_SECRET:-}
     command: streamlit run dashboard/app.py --server.address=0.0.0.0 --server.port=8501
     # Overrides the image's baked-in HEALTHCHECK (docker/Dockerfile), which
     # always curls :8000/health — correct for `api`, but this service is

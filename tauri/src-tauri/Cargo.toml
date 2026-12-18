@@ -23,4 +23,5 @@ ureq = { version = "2", default-features = false }
 serde = { version = "1", features = ["derive"] }
 tauri-plugin-log = "2"
 log = "0.4"
+rand = "0.8"
 

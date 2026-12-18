@@ -182,6 +182,13 @@ with their own account, but this first one is set up right here in the app.
 Once your account is created, you're taken straight into your inventory
 dashboard. That's it — you're set up.
 
+Behind the scenes, this first launch also generates a random security key
+unique to your install and saves it alongside your other app data.
+Reopening the app, or installing a newer version over this one, reuses the
+same key, so you stay signed in to existing sessions. If that file is ever
+lost or corrupted (for example, after clearing the app's data), everyone
+just needs to sign in again — no inventory data is lost.
+
 ## Using it day to day
 
 Every time you open IMS Desktop after that first setup, it goes through

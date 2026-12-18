@@ -91,9 +91,12 @@ route requires `Authorization: Bearer <token>`, validated by
   The same secret signs the Square OAuth `state`, so the fallback also lets
   anyone forge that. `deploy/docker-compose.prod.yml` refuses to start
   without a real `JWT_SECRET` (the same `:?` guard as `POSTGRES_PASSWORD`),
-  so the fallback is reachable only in local dev, the quickstart compose
-  file and the desktop app (which still uses it today; a per-install secret is
-  tracked in #369). Before this guard,
+  so the fallback is reachable only in local dev and a plain, Tauri-less
+  `docker compose up` against the quickstart compose file. The desktop app
+  itself generates a random secret on first launch, persists it in the app
+  data directory (`tauri/src-tauri/src/secret.rs`), and sets it as
+  `JWT_SECRET` before starting the stack (SEC-3, #369) — so a real desktop
+  install never runs on the public fallback. Before the prod guard existed,
   a blank value fell back with *no* warning at all (#385).
   **You must set `JWT_SECRET` before exposing this app on any network you
   don't fully trust.**
