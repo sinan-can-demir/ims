@@ -117,7 +117,8 @@ Each fix is its own PR, referencing the IDs above.
 | Requirement | Planned change | Status |
 |---|---|---|
 | SEC-1, SEC-2 | loopback binding / drop Postgres port in `deploy/docker-compose.yml` | planned |
-| SEC-3, SEC-4 | per-install secrets for the desktop path | planned (auth-critical, extra review) |
+| SEC-3 | per-install JWT secret, generated and persisted on first launch (`tauri/src-tauri/src/secret.rs`), fed to `api`/`dashboard` via `deploy/docker-compose.yml`'s `JWT_SECRET` passthrough | done (#369) |
+| SEC-4 | per-install DB credentials for the desktop path | planned (auth-critical, extra review) |
 | SEC-5 | CORS test + comment fix | done (#364); real WebView2 origin still pending #374 |
 | REL-1 | Rust tests in `docker.rs` | done (#366) |
 | REL-2 | `CREATE_NO_WINDOW` under `cfg(windows)` | planned |

@@ -227,8 +227,21 @@ pub enum StartOutcome {
 /// place in the launch sequence a Rust-side kill is actually the safer
 /// choice, not the riskier one. Spawn + poll rather than `.status()`
 /// (which has no way to time out) since Command has no native timeout.
-pub fn compose_up(project_root: &Path, timeout: Duration) -> std::io::Result<StartOutcome> {
-    let mut child = compose_command(project_root).args(["up", "-d"]).spawn()?;
+///
+/// `jwt_secret` is injected as an env var on this process only — not
+/// `compose_build` above, which doesn't start any container that reads it —
+/// and is what `deploy/docker-compose.yml`'s `${JWT_SECRET:-}` placeholders
+/// substitute into the `api`/`dashboard` containers' own environment (SEC-3,
+/// #369).
+pub fn compose_up(
+    project_root: &Path,
+    timeout: Duration,
+    jwt_secret: &str,
+) -> std::io::Result<StartOutcome> {
+    let mut child = compose_command(project_root)
+        .args(["up", "-d"])
+        .env("JWT_SECRET", jwt_secret)
+        .spawn()?;
     let deadline = Instant::now() + timeout;
     loop {
         if let Some(status) = child.try_wait()? {
